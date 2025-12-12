@@ -1,0 +1,175 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Products - Dashboard{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6 animate-fade-in">
+    <h1 class="text-3xl font-bold text-slate-900">Products</h1>
+    <a href="{% url 'dashboard:product_add' %}" 
+       class="inline-flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl hover:from-indigo-700 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        <span class="font-medium">Add Product</span>
+    </a>
+</div>
+
+{% if products %}
+<div class="bg-white rounded-2xl shadow-lg overflow-hidden animate-slide-in">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Image</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Title</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Price</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Stock</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Created</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+                {% for product in products %}
+                <tr class="hover:bg-slate-50 transition-colors duration-150">
+                    <td class="px-6 py-4">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.title }}" 
+                             class="w-16 h-16 rounded-xl object-cover shadow-md">
+                        {% else %}
+                        <div class="w-16 h-16 bg-slate-100 rounded-xl flex items-center justify-center">
+                            <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        <p class="font-semibold text-slate-900">{{ product.title }}</p>
+                        <p class="text-sm text-slate-500 mt-1">{{ product.description|truncatewords:10 }}</p>
+                    </td>
+                    <td class="px-6 py-4">
+                        <p class="text-slate-900 font-bold">{{ product.price }} TND</p>
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if product.stock_quantity > 0 %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                            {{ product.stock_quantity }}
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">
+                            Out of Stock
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if product.published %}
+                        <span class="inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>Published</span>
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>Draft</span>
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        <p class="text-slate-700">{{ product.created_at|date:"M d, Y" }}</p>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center space-x-2">
+                            <a href="{% url 'dashboard:product_edit' product.pk %}" 
+                               class="p-2 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors duration-200" 
+                               title="Edit">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                            </a>
+                            <a href="{% url 'stores:product_detail' merchant.slug product.slug %}" 
+                               class="p-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors duration-200" 
+                               title="View" target="_blank">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </a>
+                            <a href="{% url 'dashboard:product_delete' product.pk %}" 
+                               class="p-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors duration-200" 
+                               title="Delete">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<nav class="mt-8 flex justify-center animate-fade-in">
+    <ul class="flex items-center space-x-2">
+        {% if page_obj.has_previous %}
+        <li>
+            <a href="?page=1" class="px-4 py-2 bg-white text-slate-700 rounded-lg hover:bg-slate-50 border border-slate-300 transition-colors duration-200">
+                First
+            </a>
+        </li>
+        <li>
+            <a href="?page={{ page_obj.previous_page_number }}" class="px-4 py-2 bg-white text-slate-700 rounded-lg hover:bg-slate-50 border border-slate-300 transition-colors duration-200">
+                Previous
+            </a>
+        </li>
+        {% endif %}
+
+        <li>
+            <span class="px-4 py-2 bg-indigo-600 text-white rounded-lg font-medium">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+        </li>
+
+        {% if page_obj.has_next %}
+        <li>
+            <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 bg-white text-slate-700 rounded-lg hover:bg-slate-50 border border-slate-300 transition-colors duration-200">
+                Next
+            </a>
+        </li>
+        <li>
+            <a href="?page={{ page_obj.paginator.num_pages }}" class="px-4 py-2 bg-white text-slate-700 rounded-lg hover:bg-slate-50 border border-slate-300 transition-colors duration-200">
+                Last
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="bg-white rounded-2xl shadow-lg p-12 text-center animate-fade-in">
+    <div class="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
+        <svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+        </svg>
+    </div>
+    <h4 class="text-2xl font-bold text-slate-900 mb-3">No products yet</h4>
+    <p class="text-slate-600 mb-8">Start building your store by adding your first product.</p>
+    <a href="{% url 'dashboard:product_add' %}" 
+       class="inline-flex items-center space-x-2 px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl hover:from-indigo-700 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl text-lg font-medium">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        <span>Add Your First Product</span>
+    </a>
+</div>
+{% endif %}
+{% endblock %}
